@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Department Officer Directory</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f5f5f3;
+      --bg-tertiary: #ebebeb;
+      --text-primary: #1a1a1a;
+      --text-secondary: #6b6b6b;
+      --border: rgba(0,0,0,0.12);
+      --border-md: rgba(0,0,0,0.2);
+      --info-bg: #e6f1fb;
+      --info-text: #185fa5;
+      --danger-bg: #fcebeb;
+      --danger-text: #a32d2d;
+      --danger-border: rgba(163,45,45,0.4);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1a;
+        --bg-secondary: #252523;
+        --bg-tertiary: #2e2e2b;
+        --text-primary: #f0eeea;
+        --text-secondary: #9a9890;
+        --border: rgba(255,255,255,0.1);
+        --border-md: rgba(255,255,255,0.2);
+        --info-bg: #042c53;
+        --info-text: #85b7eb;
+        --danger-bg: #501313;
+        --danger-text: #f09595;
+        --danger-border: rgba(240,149,149,0.4);
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 1.25rem;
+    }
+
+    .stat {
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      border: 0.5px solid var(--border);
+    }
+
+    .stat-val {
+      font-size: 22px;
+      font-weight: 500;
+    }
+
+    .stat-lbl {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"], input[type="tel"], select {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 8px 12px;
+      border: 0.5px solid var(--border-md);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      color: var(--text-primary);
+      outline: none;
+      height: 36px;
+    }
+
+    input[type="text"]:focus, input[type="tel"]:focus, select:focus {
+      border-color: var(--info-text);
+      box-shadow: 0 0 0 3px rgba(24,95,165,0.15);
+    }
+
+    #search { flex: 1; min-width: 180px; }
+
+    .add-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 16px;
+      height: 36px;
+      font-size: 14px;
+      font-family: inherit;
+      background: var(--bg);
+      border: 0.5px solid var(--border-md);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .add-btn:hover { background: var(--bg-secondary); }
+
+    .table-wrap {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      table-layout: fixed;
+    }
+
+    thead { background: var(--bg-secondary); }
+
+    th {
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 500;
+      font-size: 12px;
+      color: var(--text-secondary);
+      border-bottom: 0.5px solid var(--border);
+    }
+
+    td {
+      padding: 11px 14px;
+      border-bottom: 0.5px solid var(--border);
+      vertical-align: middle;
+      word-break: break-word;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--bg-secondary); }
+
+    .col-name { width: 28%; }
+    .col-desg { width: 26%; }
+    .col-dept { width: 20%; }
+    .col-phone { width: 18%; }
+    .col-act { width: 8%; }
+
+    .name-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--info-bg);
+      color: var(--info-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      border-radius: 4px;
+      padding: 2px 8px;
+      border: 0.5px solid var(--border);
+    }
+
+    .dept-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .phone-text { font-size: 13px; }
+
+    .action-btns {
+      display: flex;
+      gap: 5px;
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: none;
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:hover { background: var(--bg-secondary); color: var(--text-primary); }
+
+    .icon-btn.del:hover {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 2.5rem;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--bg);
+      border-radius: var(--radius-lg);
+      border: 0.5px solid var(--border);
+      padding: 1.5rem;
+      width: 380px;
+      max-width: calc(100vw - 2rem);
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 1.25rem;
+    }
+
+    .form-row { margin-bottom: 14px; }
+
+    .form-row label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .form-row input, .form-row select {
+      width: 100%;
+      height: 38px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 1.25rem;
+    }
+
+    .cancel-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-family: inherit;
+      padding: 7px 12px;
+    }
+
+    .save-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 18px;
+      font-size: 14px;
+      font-family: inherit;
+      background: var(--bg);
+      border: 0.5px solid var(--border-md);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .save-btn:hover { background: var(--bg-secondary); }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--text-primary);
+      color: var(--bg);
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 600px) {
+      .stats { grid-template-columns: repeat(3, 1fr); }
+      .col-dept, .col-phone { display: none; }
+      .col-name { width: 50%; }
+      .col-desg { width: 40%; }
+      .col-act { width: 10%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1><i class="ti ti-building" aria-hidden="true"></i> Department officer directory</h1>
+        <p class="subtitle">Manage all officer records in one place</p>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="stat-val" id="stat-total">0</div><div class="stat-lbl">Total officers</div></div>
+      <div class="stat"><div class="stat-val" id="stat-dept">0</div><div class="stat-lbl">Departments</div></div>
+      <div class="stat"><div class="stat-val" id="stat-desg">0</div><div class="stat-lbl">Designations</div></div>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" id="search" placeholder="Search name, designation, phone…" oninput="render()" />
+      <select id="dept-filter" onchange="render()">
+        <option value="">All departments</option>
+      </select>
+      <button class="add-btn" onclick="openModal()">
+        <i class="ti ti-plus" aria-hidden="true"></i> Add officer
+      </button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-name">Name</th>
+            <th class="col-desg">Designation</th>
+            <th class="col-dept">Department</th>
+            <th class="col-phone">Phone</th>
+            <th class="col-act"></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <p class="modal-title" id="modal-title">Add new officer</p>
+      <div class="form-row">
+        <label for="f-name">Full name</label>
+        <input type="text" id="f-name" placeholder="e.g. Rajesh Kumar" />
+      </div>
+      <div class="form-row">
+        <label for="f-desg">Designation</label>
+        <input type="text" id="f-desg" placeholder="e.g. District Collector" />
+      </div>
+      <div class="form-row">
+        <label for="f-dept">Department</label>
+        <input type="text" id="f-dept" placeholder="e.g. Revenue, Health, Police…" />
+      </div>
+      <div class="form-row">
+        <label for="f-phone">Phone number</label>
+        <input type="tel" id="f-phone" placeholder="e.g. +91 94370 XXXXX" />
+      </div>
+      <div class="modal-actions">
+        <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+        <button class="save-btn" onclick="saveOfficer()">
+          <i class="ti ti-check" aria-hidden="true"></i> Save
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "dept_officers";
+
+    let officers = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || [
+      { id:1, name:"Amitava Mishra",  desg:"District Collector",       dept:"Revenue",       phone:"+91 94370 11001" },
+      { id:2, name:"Priya Nanda",     desg:"Deputy SP",                dept:"Police",        phone:"+91 94370 11002" },
+      { id:3, name:"Suresh Barik",    desg:"Block Development Officer", dept:"Panchayat Raj", phone:"+91 94370 11003" },
+      { id:4, name:"Laxmi Patel",     desg:"Chief Medical Officer",    dept:"Health",        phone:"+91 94370 11004" },
+      { id:5, name:"Bikram Jena",     desg:"Executive Engineer",       dept:"Public Works",  phone:"+91 94370 11005" },
+    ];
+
+    let editId = null;
+    let nextId = Math.max(0, ...officers.map(o => o.id)) + 1;
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(officers));
+    }
+
+    function initials(n) {
+      return n.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function render() {
+      const q = document.getElementById("search").value.toLowerCase();
+      const df = document.getElementById("dept-filter").value;
+      const rows = officers.filter(o =>
+        (!q || o.name.toLowerCase().includes(q) || o.desg.toLowerCase().includes(q) || o.phone.includes(q)) &&
+        (!df || o.dept === df)
+      );
+
+      const tbody = document.getElementById("tbody");
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty">
+          <i class="ti ti-users" style="font-size:20px;display:block;margin:0 auto 6px;"></i>
+          No officers found
+        </td></tr>`;
+      } else {
+        tbody.innerHTML = rows.map(o => `
+          <tr>
+            <td><div class="name-cell">
+              <div class="avatar">${initials(o.name)}</div>
+              <span>${escHtml(o.name)}</span>
+            </div></td>
+            <td><span class="badge">${escHtml(o.desg)}</span></td>
+            <td class="dept-text">${escHtml(o.dept)}</td>
+            <td class="phone-text">${escHtml(o.phone)}</td>
+            <td><div class="action-btns">
+              <button class="icon-btn" onclick="openModal(${o.id})" title="Edit"><i class="ti ti-edit" aria-hidden="true"></i></button>
+              <button class="icon-btn del" onclick="deleteOfficer(${o.id})" title="Delete"><i class="ti ti-trash" aria-hidden="true"></i></button>
+            </div></td>
+          </tr>`).join("");
+      }
+
+      document.getElementById("stat-total").textContent = officers.length;
+      document.getElementById("stat-dept").textContent = new Set(officers.map(o => o.dept)).size;
+      document.getElementById("stat-desg").textContent = new Set(officers.map(o => o.desg)).size;
+      updateDeptFilter();
+    }
+
+    function escHtml(str) {
+      return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function updateDeptFilter() {
+      const sel = document.getElementById("dept-filter");
+      const cur = sel.value;
+      const depts = [...new Set(officers.map(o => o.dept))].sort();
+      sel.innerHTML = `<option value="">All departments</option>` +
+        depts.map(d => `<option value="${escHtml(d)}"${d===cur?" selected":""}>${escHtml(d)}</option>`).join("");
+    }
+
+    function openModal(id = null) {
+      editId = id;
+      const o = id ? officers.find(x => x.id === id) : null;
+      document.getElementById("modal-title").textContent = id ? "Edit officer" : "Add new officer";
+      document.getElementById("f-name").value  = o ? o.name  : "";
+      document.getElementById("f-desg").value  = o ? o.desg  : "";
+      document.getElementById("f-dept").value  = o ? o.dept  : "";
+      document.getElementById("f-phone").value = o ? o.phone : "";
+      document.getElementById("modal-overlay").classList.add("open");
+      document.getElementById("f-name").focus();
+    }
+
+    function closeModal() {
+      document.getElementById("modal-overlay").classList.remove("open");
+      editId = null;
+    }
+
+    function saveOfficer() {
+      const name  = document.getElementById("f-name").value.trim();
+      const desg  = document.getElementById("f-desg").value.trim();
+      const dept  = document.getElementById("f-dept").value.trim();
+      const phone = document.getElementById("f-phone").value.trim();
+      if (!name || !desg || !dept || !phone) {
+        alert("Please fill in all fields.");
+        return;
+      }
+      if (editId) {
+        const o = officers.find(x => x.id === editId);
+        Object.assign(o, { name, desg, dept, phone });
+        showToast("Officer updated");
+      } else {
+        officers.push({ id: nextId++, name, desg, dept, phone });
+        showToast("Officer added");
+      }
+      save();
+      closeModal();
+      render();
+    }
+
+    function deleteOfficer(id) {
+      if (!confirm("Remove this officer from the directory?")) return;
+      officers = officers.filter(o => o.id !== id);
+      save();
+      render();
+      showToast("Officer removed");
+    }
+
+    document.getElementById("modal-overlay").addEventListener("click", function(e) {
+      if (e.target === this) closeModal();
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    render();
+  </script>
+</body>
+</html>
